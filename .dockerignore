@@ -1,0 +1,42 @@
+# ── Fichiers inutiles dans le contexte Docker ───────────────
+# Exclure ces fichiers réduit la taille du build context
+# envoyé au daemon Docker et accélère chaque build.
+
+# Artefacts Maven
+# FIX: removed the "!target/*.jar" exception — the JAR is built
+#      inside the container by Maven, the host target/ is never needed.
+target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.class
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# CI/CD
+Jenkinsfile
+.github/
+sonar-project.properties
+*.sonarqube
+
+# Logs & fichiers temporaires
+*.log
+logs/
+tmp/
+
+# Documentation
+*.md
+docs/
+
+# Tests (déjà skippés avec -DskipTests)
+src/test/
+
+# Docker lui-même
+Dockerfile
+.dockerignore
+docker-compose*.yml

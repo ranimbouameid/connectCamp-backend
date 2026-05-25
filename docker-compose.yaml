@@ -1,0 +1,52 @@
+services:
+  # ── Base de données MySQL ────────────────────────────────
+  mysql:
+    image: mysql:8.0
+    container_name: campway-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+      MYSQL_DATABASE: CampwayDB
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${DB_PASSWORD:-root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - campway-net
+
+  # ── Backend Spring Boot ──────────────────────────────────
+  backend:
+    image: hafedhhammami6560/campway-backend:latest
+    container_name: campway-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/CampwayDB?createDatabaseIfNotExist=true&useUnicode=true&serverTimezone=UTC
+      DB_USERNAME: ${DB_USERNAME:-root}
+      DB_PASSWORD: ${DB_PASSWORD:-root}
+      JWT_SECRET: ${JWT_SECRET:-campway-dev-secret-key-must-be-32chars!}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      JAVA_OPTS: "-Xms256m -Xmx512m -XX:+UseContainerSupport"
+    ports:
+      - "9099:9099"
+    volumes:
+      - uploads:/app/uploads
+    networks:
+      - campway-net
+
+volumes:
+  mysql_data:
+  uploads:
+
+networks:
+  campway-net:
+    driver: bridge
